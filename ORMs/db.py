@@ -1,7 +1,7 @@
 from sqlalchemy import create_engine, MetaData, engine
 
 DB_URI='postgresql+psycopg2://postgres:qwert12345@localhost:5432/postgres'
-engine=create_engine(DB_URI, echo=True)
+engine=create_engine(DB_URI, echo=False)
 
 try:
     connection=engine.connect()
