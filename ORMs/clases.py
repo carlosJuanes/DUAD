@@ -21,7 +21,8 @@ class Users(Base):
     full_name:Mapped[str]=mapped_column(String(50))
     email:Mapped[str]=mapped_column(String(50))
 
-    def show_users_data(self, id):
+    @classmethod
+    def show_users_data(cls, id):
         try:
             int_id=int(id)
             result=Session.get(Users, int_id)
@@ -42,7 +43,7 @@ class Users(Base):
                 f"ID={address.id}. \n"
                 f"ADDRESS={address.address}. \n"
                 f"USER_ID={address.user_id}.\n")
-                return True
+            return True
         except Exception as e:
             print(f"Error getting the user data: {e}")
             return False
@@ -63,7 +64,8 @@ class Cars(Base):
     year:Mapped[int]
     user_id:Mapped[int]=mapped_column(ForeignKey('users.id'))
 
-    def get_cars_without_user(self):
+    @classmethod
+    def get_cars_without_user(cls):
         try:
             stmt=select(Cars).where(Cars.user_id==None)
             with Session as session:
@@ -80,20 +82,20 @@ class Cars(Base):
             print(f"Error getting the cars: {e}")
             return []
 
-    def get_user_with_multiple_cars(self):
+    @classmethod
+    def get_user_with_multiple_cars(cls):
         try:
-            stmt=select(Cars.user_id).group_by(Cars.user_id).having(func.count(Cars.id)>1)
+            stmt=select(Users).join(Cars).group_by(Users.id).having(func.count(Cars.id)>1)
             with Session as session:
-                cars=session.execute(stmt).scalars().all()
-                for car in cars:
-                    user_stmt=select(Users).where(Users.id==car)
-                    user=session.execute(user_stmt).scalar()
+                result=session.execute(stmt).scalars().all()
+                for user in result:
                     if user:
                         print(f"USER NAME= {user.full_name}")
-                return cars
+                return result
         except Exception as e:
-            print(f"Error getting the cars: {e}")
-            return[]
+                    print(f"Error getting the cars: {e}")
+                    return[]
+        
 
 
 class Addresses(Base):
@@ -105,13 +107,14 @@ class Addresses(Base):
     address:Mapped[str]=mapped_column(String(200), nullable=False)
     user_id:Mapped[int]=mapped_column(ForeignKey('users.id', ondelete=('CASCADE')))
 
-    def get_address_with_street_word(self):
+    @classmethod
+    def get_address_with_street_word(cls, word):
         try:
-            stmt=select(Addresses).where(Addresses.address.like('%Street%'))
+            stmt=select(Addresses).where(Addresses.address.like(f'%{word}%'))
             with Session as session:
                 street_address=session.execute(stmt).scalars().all()
                 for street in street_address:
-                    print(f"ADDRESS= {street.address}")
+                    print(f"WORD= {word} => {street.address}")
                 return street_address
         except Exception as e:
             print(f"Error getting the addresses: {e}")
